@@ -10,7 +10,7 @@ include("${CMAKE_SOURCE_DIR}/externals/CMakeLists.txt")
 add_executable(gameoflife EXCLUDE_FROM_ALL
     src/Entry.cpp
     src/Scene.cpp
-    src/Cell.cpp
+    src/Simulation.cpp
 
     src/glad.c
 )

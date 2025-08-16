@@ -10,7 +10,7 @@
 
 #include <powernap/powernap.hpp>
 
-#include "Cell.h"
+#include "Simulation.h"
 
 class Scene
 {
@@ -23,10 +23,8 @@ private:
     Shader m_shader{ "shaders/default.vert", "shaders/default.frag" };
     glm::mat4 m_camera = glm::ortho(0.f, 1280.f, 720.f, 0.f, 0.1f, 100.f);
 
-    std::vector<Cell> m_cells;
-    std::vector<Cell> m_displayCells;
-    
-    bool m_simRunning = false;
+    Simulation m_simulation{ &m_map };
+
     bool m_isSpaceHeld = false;
 
 private:

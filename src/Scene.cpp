@@ -22,12 +22,6 @@ void Scene::start()
     m_map.showGridLines(true);
     m_map.setGridLineColour(gmbp::Colour::ocean());
 
-    for (gmbp::u32 i = 0; i < m_map.getSizeInTiles().x * m_map.getSizeInTiles().y; i++)
-    {
-        m_cells.emplace_back(Cell(i));
-        m_displayCells.emplace_back(Cell(i));
-    }
-
     pn::powernap frameLimiter { 10 };
 
     while (!glfwWindowShouldClose(m_window))
@@ -36,10 +30,7 @@ void Scene::start()
         auto start = std::chrono::high_resolution_clock::now();
 
         handleInput();
-
-        if (m_simRunning)
-            update();
-        
+        update();
         render();
 
         frameLimiter.sleep();
@@ -61,22 +52,15 @@ void Scene::handleInput()
 
     else if (glfwGetKey(m_window, GLFW_KEY_ENTER) == GLFW_PRESS)
     {
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_int_distribution<> dist(0, 1);
-
-        for (gmbp::u32 i = 0; i < m_cells.size(); i++)
-        {
-            m_cells[i].setActive(m_map, dist(gen));
-        }
+        m_simulation.setRandomCells();
     }
 
     else if (glfwGetKey(m_window, GLFW_KEY_SPACE) == GLFW_PRESS)
     {
         if (!m_isSpaceHeld)
         {
-            m_simRunning = !m_simRunning;
-            m_map.showGridLines(!m_simRunning);
+            m_simulation.isRunning = !m_simulation.isRunning;
+            m_map.showGridLines(!m_simulation.isRunning);
             m_isSpaceHeld = true;
         }
     }
@@ -98,17 +82,15 @@ void Scene::handleInput()
         mx = gmbp::u32(mx) / m_map.getTileSize();
         my = gmbp::u32(my) / m_map.getTileSize();
 
-        m_cells[mx + my * m_map.getSizeInTiles().x].setActive(m_map, 1);
+        m_simulation.setCell(mx + my * m_map.getSizeInTiles().x);
     }
 }
 
 void Scene::update()
 {
-    m_displayCells = m_cells;
-    for (gmbp::u32 i = 0; i < m_cells.size(); i++)
+    if (m_simulation.isRunning)
     {
-        gmbp::u8 nbrs = m_displayCells[i].numLiveNeighbours(m_displayCells, m_map);
-        m_cells[i].update(nbrs, m_map);
+        m_simulation.update();
     }
 }
 
