@@ -2,13 +2,14 @@
 
 namespace gmbp
 {
-    VertexArray::VertexArray()
+    VertexArray::VertexArray(GLenum drawMode, GLint drawUsage) : 
+        m_drawMode(drawMode),
+        m_drawUsage(drawUsage)
     {
         glGenVertexArrays(1, &m_vao);
         glGenBuffers(1, &m_vbo);
 
-        glBindVertexArray(m_vao);
-        glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+        bind();
 
         /* Position Attribute */
         glEnableVertexAttribArray(0);
@@ -38,18 +39,27 @@ namespace gmbp
         }
     }
 
-    void VertexArray::draw(Shader shader, GLenum drawMode)
+    void VertexArray::bind()
+    {
+        glBindVertexArray(m_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, m_vbo);
+    }
+
+    void VertexArray::draw(Shader shader)
     {
         if (m_vertices.size() == 0)
+        {
             return;
-            
+        }
+
+        bind();
         updateBuffer();
-        glDrawArrays(drawMode, 0, (GLsizei)m_vertices.size());
+        glDrawArrays(m_drawMode, 0, (GLsizei)m_vertices.size());
     }
 
     void VertexArray::updateBuffer()
     {
-        glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(Vertex), &m_vertices[0], GL_STATIC_DRAW);
+        glBufferData(GL_ARRAY_BUFFER, m_vertices.size() * sizeof(Vertex), &m_vertices[0], m_drawUsage);
     }
 
     void VertexArray::reserve(u64 capacity)

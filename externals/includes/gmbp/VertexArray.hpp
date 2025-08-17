@@ -15,14 +15,16 @@ namespace gmbp
 	public:
 		void appendVertex(Vertex vertex);
 		void appendArray(std::vector<Vertex> vertices);
-		void draw(Shader shader, GLenum drawMode);
+		void draw(Shader shader);
 
 		void updateBuffer();
 		void reserve(u64 capacity);
 		void clear();
 		const u64 length() const;
 
-		VertexArray();
+		void bind();
+
+		VertexArray(GLenum drawMode, GLint drawUsage);
 		~VertexArray();
 
 		Vertex& operator[](u32 index);
@@ -31,6 +33,8 @@ namespace gmbp
 	private:
 		std::vector<Vertex> m_vertices;
 
+		GLenum m_drawMode = 0;
+		GLint m_drawUsage = 0;
 		u32 m_vao = 0;
 		u32 m_vbo = 0;
 	};

@@ -83,10 +83,10 @@ void Scene::handleInput()
         if (!isCursorWithinBounds)
             return;
 
-        mx = gmbp::u32(mx) / m_map.getTileSize();
-        my = gmbp::u32(my) / m_map.getTileSize();
+        mx = std::trunc(mx) / m_map.getTileSize();
+        my = std::trunc(my) / m_map.getTileSize();
 
-        m_simulation.setCell(mx + my * m_map.getSizeInTiles().x);
+        m_simulation.setCell((gmbp::u32)mx + (gmbp::u32)my * m_map.getSizeInTiles().x);
     }
 }
 
@@ -101,7 +101,7 @@ void Scene::update()
 void Scene::render()
 {
     glClear(GL_COLOR_BUFFER_BIT);
-    glClearColor(0.1, 0.1, 0.1, 1);
+    glClearColor(0.5, 0.5, 0.5, 1);
 
     m_map.draw(m_shader);
 

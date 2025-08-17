@@ -9,15 +9,16 @@ namespace gmbp
         m_defaultColour(defaultColour)
     {
         buildMap();
-        plotGridLines(Colour::black());
+        plotGridLines(Colour::ocean());
     }
 
     void Map::draw(Shader shader)
     {
-        m_tilesVA.draw(shader, GL_TRIANGLES);
-        
+        m_tilesVA.draw(shader);
         if (m_showGridLines)
-            m_gridLines.draw(shader, GL_LINES);
+        {
+            m_gridLines.draw(shader);
+        }      
     }
 
     void Map::buildMap()
@@ -76,6 +77,9 @@ namespace gmbp
             m_gridLines.appendVertex(vLeft);
             m_gridLines.appendVertex(vRight);
         }
+
+        m_gridLines.bind();
+        m_gridLines.updateBuffer();
     }
 
     void Map::setTileColour(u64 index, Colour colour)
@@ -91,9 +95,9 @@ namespace gmbp
         plotGridLines(colour);
     }
 
-    void Map::showGridLines(bool doShow)
+    void Map::showGridLines(bool show)
     {
-        m_showGridLines = doShow;
+        m_showGridLines = show;
     }
 
     std::vector<Vertex> Map::createTile(glm::vec2 pos, Colour defaultColor, f32 width, f32 height)
