@@ -1,8 +1,7 @@
 #include "Scene.h"
 
-#include <thread>
+#include <powernap/powernap.hpp>
 #include <chrono>
-#include <random>
 
 Scene::Scene(GLFWwindow* window) :
     m_window(window)
@@ -22,7 +21,7 @@ void Scene::start()
     m_map.showGridLines(true);
     m_map.setGridLineColour(gmbp::Colour::ocean());
 
-    pn::powernap frameLimiter { 10 };
+    pn::powernap frameLimiter { 0 };
 
     while (!glfwWindowShouldClose(m_window))
     {
@@ -37,7 +36,12 @@ void Scene::start()
 
         auto end = std::chrono::high_resolution_clock::now();
         double duration = std::chrono::duration<double>(end - start).count();
-        printf("FPS: %.1f\n", 1.f/duration);
+        t += duration;
+        if (t >= 1.0)
+        {
+            t = 0.0;
+            printf("FPS: %.1f\n", 1.f / duration);
+        }
     }
 
     shutdown();

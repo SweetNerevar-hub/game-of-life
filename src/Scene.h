@@ -8,8 +8,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include <powernap/powernap.hpp>
-
 #include "Simulation.h"
 
 class Scene
@@ -19,13 +17,15 @@ public:
 
 private:
     GLFWwindow* m_window = nullptr;
-    gmbp::Map m_map{ 160, 90, 8, gmbp::Colour::black() };
+    gmbp::Map m_map{ 640, 360, 2, gmbp::Colour::black() };
     Shader m_shader{ "shaders/default.vert", "shaders/default.frag" };
     glm::mat4 m_camera = glm::ortho(0.f, 1280.f, 720.f, 0.f, 0.1f, 100.f);
 
     Simulation m_simulation{ &m_map };
 
     bool m_isSpaceHeld = false;
+
+    double t = 0.0;
 
 private:
     void start();

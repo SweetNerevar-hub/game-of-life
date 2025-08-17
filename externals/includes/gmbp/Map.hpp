@@ -11,7 +11,7 @@ namespace gmbp
 {
     class Map
     {
-        public:
+    public:
         Map(u64 width, u64 height, u8 tileSize, Colour defaultColour);
 
         void draw(Shader shader);
@@ -24,7 +24,7 @@ namespace gmbp
         glm::vec2 getSizeInTiles()  { return glm::vec2{ (f32)m_width, (f32)m_height }; }
         u8 getTileSize()            { return m_tileSize; }
 
-        private:
+    private:
         VertexArray m_tilesVA;
         VertexArray m_gridLines;
 
@@ -36,7 +36,7 @@ namespace gmbp
         bool m_showGridLines = true;
         const u8 k_maxVerticesPerTile = 6;
 
-        private:
+    private:
         void buildMap();
         void clearMap(Colour clearColour);
         void plotGridLines(Colour colour);
