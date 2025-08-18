@@ -11,7 +11,6 @@ class Simulation
     struct Cell
     {
         gmbp::u8 isAlive = 0;
-        // gmbp::u32 index = 0;
     };
 
 public:
@@ -34,7 +33,11 @@ private:
 
     int32_t m_nbrs[8] = { -m_mapWidth - 1, -m_mapWidth, -m_mapWidth + 1, -1, 1, m_mapWidth - 1, m_mapWidth, m_mapWidth + 1 };
 
+    gmbp::u32 liveCells = 0;
+
 private:
     gmbp::u8 liveNeighbours(gmbp::u32 index);
     void setCellState(gmbp::u32 index, gmbp::u8 state);
+    void makeTile(gmbp::u32 index);
+    void destroyTile(gmbp::u32 index);
 };

@@ -8,7 +8,7 @@ namespace gmbp
         m_tileSize(tileSize),
         m_defaultColour(defaultColour)
     {
-        buildMap();
+        m_tilesVA.reserve(m_width * m_height * 6);
         plotGridLines(Colour::ocean());
     }
 
@@ -18,7 +18,7 @@ namespace gmbp
         if (m_showGridLines)
         {
             m_gridLines.draw(shader);
-        }      
+        }
     }
 
     void Map::buildMap()
@@ -32,7 +32,7 @@ namespace gmbp
             {
                 glm::vec2 pos{ (f32)x, (f32)y };
 
-                m_tilesVA.appendArray(createTile(pos, m_defaultColour, (f32)m_tileSize, (f32)m_tileSize));
+                m_tilesVA.appendArray(createTile(pos));
             }
         }
     }
@@ -43,6 +43,11 @@ namespace gmbp
         {
             m_tilesVA[i].colour = clearColour;
         }
+    }
+
+    void Map::clearMap()
+    {
+        m_tilesVA.clear();
     }
 
     void Map::plotGridLines(Colour colour)
@@ -77,9 +82,11 @@ namespace gmbp
             m_gridLines.appendVertex(vLeft);
             m_gridLines.appendVertex(vRight);
         }
+    }
 
-        m_gridLines.bind();
-        m_gridLines.updateBuffer();
+    void Map::addTile(std::vector<Vertex> vertices)
+    {
+        m_tilesVA.appendArray(vertices);
     }
 
     void Map::setTileColour(u64 index, Colour colour)
@@ -100,27 +107,27 @@ namespace gmbp
         m_showGridLines = show;
     }
 
-    std::vector<Vertex> Map::createTile(glm::vec2 pos, Colour defaultColor, f32 width, f32 height)
+    std::vector<Vertex> Map::createTile(glm::vec2 pos)
     {
         std::vector<Vertex> vertices;
         vertices.resize(k_maxVerticesPerTile);
 
-        float x = (pos.x * width);
-        float y = (pos.y * height);
+        float x = (pos.x * m_tileSize);
+        float y = (pos.y * m_tileSize);
 
         vertices[0].position = { x, y };
-        vertices[1].position = { x, y + height };
-        vertices[2].position = { x + width, y };
-        vertices[3].position = { x + width, y };
-        vertices[4].position = { x, y + height };
-        vertices[5].position = { x + width, y + height };
+        vertices[1].position = { x, y + m_tileSize };
+        vertices[2].position = { x + m_tileSize, y };
+        vertices[3].position = { x + m_tileSize, y };
+        vertices[4].position = { x, y + m_tileSize };
+        vertices[5].position = { x + m_tileSize, y + m_tileSize };
 
-        vertices[0].colour = defaultColor;
-        vertices[1].colour = defaultColor;
-        vertices[2].colour = defaultColor;
-        vertices[3].colour = defaultColor;
-        vertices[4].colour = defaultColor;
-        vertices[5].colour = defaultColor;
+        vertices[0].colour = m_defaultColour;
+        vertices[1].colour = m_defaultColour;
+        vertices[2].colour = m_defaultColour;
+        vertices[3].colour = m_defaultColour;
+        vertices[4].colour = m_defaultColour;
+        vertices[5].colour = m_defaultColour;
 
         return vertices;
     }

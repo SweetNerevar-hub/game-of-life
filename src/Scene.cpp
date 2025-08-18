@@ -21,7 +21,7 @@ void Scene::start()
     m_map.showGridLines(true);
     m_map.setGridLineColour(gmbp::Colour::ocean());
 
-    pn::powernap frameLimiter { 0 };
+    pn::powernap frameLimiter { 10 };
 
     while (!glfwWindowShouldClose(m_window))
     {
@@ -29,6 +29,12 @@ void Scene::start()
         auto start = std::chrono::high_resolution_clock::now();
 
         handleInput();
+
+        if (m_simulation.isRunning)
+        {
+            m_map.clearMap();
+        }
+
         update();
         render();
 
@@ -39,8 +45,8 @@ void Scene::start()
         t += duration;
         if (t >= 1.0)
         {
-            t = 0.0;
             printf("FPS: %.1f\n", 1.f / duration);
+            t = 0.0;
         }
     }
 
@@ -101,7 +107,7 @@ void Scene::update()
 void Scene::render()
 {
     glClear(GL_COLOR_BUFFER_BIT);
-    glClearColor(0.5, 0.5, 0.5, 1);
+    glClearColor(0, 0, 0, 1);
 
     m_map.draw(m_shader);
 

@@ -2,11 +2,11 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <gmbp/Map.hpp>
 #include <gmbp/Shader.hpp>
 #include <gmbp/Colour.hpp>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 
 #include "Simulation.h"
 
@@ -17,7 +17,7 @@ public:
 
 private:
     GLFWwindow* m_window = nullptr;
-    gmbp::Map m_map{ 640, 360, 2, gmbp::Colour::black() };
+    gmbp::Map m_map{ 160, 90, 8, gmbp::Colour::black() };
     Shader m_shader{ "shaders/default.vert", "shaders/default.frag" };
     glm::mat4 m_camera = glm::ortho(0.f, 1280.f, 720.f, 0.f, 0.1f, 100.f);
 
