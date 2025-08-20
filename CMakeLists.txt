@@ -11,6 +11,7 @@ add_executable(gameoflife EXCLUDE_FROM_ALL
     src/Entry.cpp
     src/Scene.cpp
     src/Simulation.cpp
+	src/SparseSim.cpp
 
     src/glad.c
 )

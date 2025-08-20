@@ -12,7 +12,7 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 1);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(1280, 720, "Conway's Game of Life", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1920, 1080, "Conway's Game of Life", nullptr, nullptr);
     if (!window)
     {
         std::cout << "Failed to load GLFW Window" << std::endl;
@@ -29,7 +29,7 @@ int main()
         return -1;
     }
 
-    glViewport(0, 0, 1280, 720);
+    glViewport(0, 0, 1920, 1080);
 
     Scene scene(window);
 

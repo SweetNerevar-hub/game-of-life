@@ -1,16 +1,13 @@
 #include "Simulation.h"
 
-#include "gmbp/Colour.hpp"
-#include "gmbp/Vertex.hpp"
-
 #include <random>
 
-Simulation::Simulation(gmbp::Map* map) : 
-    m_mapWidth(map->getSizeInTiles().x),
+Simulation::Simulation(gmbp::Map& map) : 
+    m_mapWidth(map.getSizeInTiles().x),
     m_map(map)
 {
-    m_cells.resize(m_map->getSizeInTiles().x * m_map->getSizeInTiles().y, Cell());
-    m_displayCells.resize(m_map->getSizeInTiles().x * m_map->getSizeInTiles().y, Cell());
+    m_cells.resize(m_map.getSizeInTiles().x * m_map.getSizeInTiles().y, Cell());
+    m_displayCells.resize(m_map.getSizeInTiles().x * m_map.getSizeInTiles().y, Cell());
     m_arrSize = (gmbp::u32)m_cells.size();
 }
 
@@ -22,60 +19,34 @@ void Simulation::update()
         gmbp::u8 nbrs = liveNeighbours(i);
         if (m_cells[i].isAlive == 1)
         {
-            liveCells++;
+            m_liveCells++;
             if (nbrs < 2 || nbrs > 3)
-            {
-                liveCells--;
                 setCellState(i, 0);
-            }
             else
-            {
-                makeTile(i);
-            }
-            
+                m_map.createTile(i, gmbp::Colour::white());
+
+            continue;
         }
-        else
+
+        /* If cell is dead */
+        if (nbrs == 3)
         {
-            if (nbrs == 3)
-            {
-                liveCells++;
-                setCellState(i, 1);
-            }
+            m_liveCells++;
+            setCellState(i, 1);
         }
     }
-    liveCells = 0;
+    cellCount = m_liveCells;
+    m_liveCells = 0;
 }
 
-gmbp::u8 Simulation::liveNeighbours(gmbp::u32 index)
+const gmbp::u8 Simulation::liveNeighbours(gmbp::u32 index) const
 {
     gmbp::u8 numAlive = 0;
-    auto wrapIndex = [&](gmbp::u32 index)
-    {
-        return (index + m_arrSize) % m_arrSize;
-    };
-    
     for (int16_t n : m_nbrs)
     {
-        numAlive += m_displayCells[wrapIndex(index + n)].isAlive;
+        numAlive += m_displayCells[wrap(index + n)].isAlive;
     }
     return numAlive;
-}
-
-void Simulation::setCell(gmbp::u32 index)
-{
-    setCellState(index, 1);
-}
-
-void Simulation::setRandomCells()
-{
-    std::random_device rd;
-    std::mt19937 gen(rd());
-    std::uniform_int_distribution<> dist(0, 1);
-
-    for (gmbp::u32 i = 0; i < m_arrSize; i++)
-    {
-        setCellState(i, dist(gen));
-    }
 }
 
 void Simulation::setCellState(gmbp::u32 index, gmbp::u8 state)
@@ -87,40 +58,40 @@ void Simulation::setCellState(gmbp::u32 index, gmbp::u8 state)
     }
 
     cell.isAlive = state;
-    if (state == 1)
+    state ? m_map.createTile(index, gmbp::Colour::white()) : 
+            m_map.destroyTile(index, gmbp::Colour::black());
+}
+
+void Simulation::paintCells(const glm::ivec2& pos, const gmbp::u8 brushSize)
+{
+    gmbp::u32 index = pos.x + pos.y * m_mapWidth;
+    
+    if (brushSize == 1)
     {
-        makeTile(index);
+        setCellState(index, 1);
         return;
     }
-    destroyTile(index);
+
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dist(0, 1);
+    
+    int8_t hbs = std::round(brushSize / 2.0);
+    for (int8_t i = -hbs; i < hbs; i++)
+    {
+        for (int8_t j = -hbs; j < hbs; j++)
+        {
+            setCellState(wrap(index + m_mapWidth * i + j), dist(gen));
+        }
+    }
 }
 
-void Simulation::makeTile(gmbp::u32 index)
+void Simulation::setRandomCells()
 {
-    std::vector<gmbp::Vertex> vertices;
-    vertices.resize(6);
+    std::mt19937 gen(rd());
+    std::uniform_int_distribution<> dist(0, 1);
 
-    gmbp::u8 tileSize = m_map->getTileSize();
-    glm::vec2 pos = { (index % m_mapWidth) * tileSize, std::trunc(index / m_mapWidth) * tileSize };
-
-    vertices[0].position = { pos.x, pos.y };
-    vertices[1].position = { pos.x, pos.y + tileSize };
-    vertices[2].position = { pos.x + tileSize, pos.y };
-    vertices[3].position = { pos.x + tileSize, pos.y };
-    vertices[4].position = { pos.x, pos.y + tileSize };
-    vertices[5].position = { pos.x + tileSize, pos.y + tileSize };
-
-    vertices[0].colour = gmbp::Colour::white();
-    vertices[1].colour = gmbp::Colour::white();
-    vertices[2].colour = gmbp::Colour::white();
-    vertices[3].colour = gmbp::Colour::white();
-    vertices[4].colour = gmbp::Colour::white();
-    vertices[5].colour = gmbp::Colour::white();
-
-    m_map->addTile(vertices);
-}
-
-void Simulation::destroyTile(gmbp::u32 index)
-{
-    m_map->setTileColour(liveCells, gmbp::Colour::black());
+    for (gmbp::u32 i = 0; i < m_arrSize; i++)
+    {
+        setCellState(i, dist(gen));
+    }
 }

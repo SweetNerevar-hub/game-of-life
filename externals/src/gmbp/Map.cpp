@@ -30,14 +30,12 @@ namespace gmbp
         {
             for (u16 x = 0; x < m_width; x++)
             {
-                glm::vec2 pos{ (f32)x, (f32)y };
-
-                m_tilesVA.appendArray(createTile(pos));
+                createTile({ x, y }, m_defaultColour);
             }
         }
     }
 
-    void Map::clearMap(Colour clearColour)
+    void Map::clearMap(const Colour clearColour)
     {
         for (u64 i = 0; i < m_tilesVA.length(); i++)
         {
@@ -89,7 +87,7 @@ namespace gmbp
         m_tilesVA.appendArray(vertices);
     }
 
-    void Map::setTileColour(u64 index, Colour colour)
+    void Map::setTileColour(const u64 index, const Colour colour)
     {
         for (u8 i = 0; i < k_maxVerticesPerTile; i++)
         {
@@ -97,7 +95,7 @@ namespace gmbp
         }
     }
 
-    void Map::setGridLineColour(Colour colour)
+    void Map::setGridLineColour(const Colour colour)
     {
         plotGridLines(colour);
     }
@@ -107,7 +105,7 @@ namespace gmbp
         m_showGridLines = show;
     }
 
-    std::vector<Vertex> Map::createTile(glm::vec2 pos)
+    void Map::createTile(const glm::ivec2& pos, const Colour colour)
     {
         std::vector<Vertex> vertices;
         vertices.resize(k_maxVerticesPerTile);
@@ -122,13 +120,45 @@ namespace gmbp
         vertices[4].position = { x, y + m_tileSize };
         vertices[5].position = { x + m_tileSize, y + m_tileSize };
 
-        vertices[0].colour = m_defaultColour;
-        vertices[1].colour = m_defaultColour;
-        vertices[2].colour = m_defaultColour;
-        vertices[3].colour = m_defaultColour;
-        vertices[4].colour = m_defaultColour;
-        vertices[5].colour = m_defaultColour;
+        for (gmbp::u8 i = 0; i < k_maxVerticesPerTile; i++)
+        {
+            vertices[i].colour = colour;
+        }
 
-        return vertices;
+        m_tilesVA.appendArray(vertices);
+    }
+
+    void Map::createTile(const u32 index, const Colour colour)
+    {
+        std::vector<gmbp::Vertex> vertices;
+        vertices.resize(6);
+
+        float x = (index % m_width) * m_tileSize;
+        float y = (index / m_width) * m_tileSize;
+    
+        vertices[0].position = { x, y };
+        vertices[1].position = { x, y + m_tileSize };
+        vertices[2].position = { x + m_tileSize, y };
+        vertices[3].position = { x + m_tileSize, y };
+        vertices[4].position = { x, y + m_tileSize };
+        vertices[5].position = { x + m_tileSize, y + m_tileSize };
+    
+        for (gmbp::u8 i = 0; i < k_maxVerticesPerTile; i++)
+        {
+            vertices[i].colour = colour;
+        }
+
+        m_tilesVA.appendArray(vertices);
+    }
+
+    void Map::destroyTile(const glm::ivec2& pos, const Colour colour)
+    {
+        u32 index = pos.x + pos.y * m_width;
+        setTileColour(index, colour);
+    }
+
+    void Map::destroyTile(const u32 index, const Colour colour)
+    {
+        setTileColour(index, colour);
     }
 }

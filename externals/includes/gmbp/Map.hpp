@@ -6,7 +6,7 @@
 #include "Colour.hpp"
 #include "Shader.hpp"
 #include "VertexArray.hpp"
-#include "gmbp/Vertex.hpp"
+#include "Vertex.hpp"
 
 namespace gmbp
 {
@@ -17,17 +17,22 @@ namespace gmbp
 
         void draw(Shader shader);
         void buildMap();
-        void clearMap(Colour clearColour);
         void clearMap();
-
+        void clearMap(const Colour clearColour);
+        
+        void createTile(const glm::ivec2& pos, const Colour colour);
+        void createTile(const u32 index, const Colour colour);
+        void destroyTile(const glm::ivec2& pos, const Colour colour);
+        void destroyTile(const u32 index, const Colour colour);
         void addTile(std::vector<Vertex> vertices);
-        void setTileColour(u64 index, Colour colour);
-        void setGridLineColour(Colour colour);
+
+        void setTileColour(const u64 index, const Colour colour);
+        void setGridLineColour(const Colour colour);
         void showGridLines(bool show);
 
-        glm::vec2 getSizeInPixels() { return glm::vec2{ f32(m_width * m_tileSize), f32(m_height * m_tileSize) }; }
-        glm::vec2 getSizeInTiles()  { return glm::vec2{ (f32)m_width, (f32)m_height }; }
-        u8 getTileSize()            { return m_tileSize; }
+        const glm::ivec2 getSizeInPixels() const { return glm::vec2{ m_width * m_tileSize, m_height * m_tileSize }; }
+        const glm::ivec2 getSizeInTiles() const  { return glm::vec2{ m_width, m_height }; }
+        const u8 getTileSize() const { return m_tileSize; }
         
     private:
         VertexArray m_tilesVA{ GL_TRIANGLES, GL_STATIC_DRAW };
@@ -43,6 +48,5 @@ namespace gmbp
 
     private:
         void plotGridLines(Colour colour);
-        std::vector<Vertex> createTile(glm::vec2 pos);
     };
 }

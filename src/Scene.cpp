@@ -18,10 +18,10 @@ void Scene::start()
     m_shader.setMat4("projection", m_camera);
     m_shader.setMat4("view", view);
 
-    m_map.showGridLines(true);
+    m_map.showGridLines(false);
     m_map.setGridLineColour(gmbp::Colour::ocean());
 
-    pn::powernap frameLimiter { 10 };
+    pn::powernap frameLimiter { 20 };
 
     while (!glfwWindowShouldClose(m_window))
     {
@@ -45,6 +45,7 @@ void Scene::start()
         t += duration;
         if (t >= 1.0)
         {
+            printf("Cells: %u\n", m_simulation.size());
             printf("FPS: %.1f\n", 1.f / duration);
             t = 0.0;
         }
@@ -70,7 +71,7 @@ void Scene::handleInput()
         if (!m_isSpaceHeld)
         {
             m_simulation.isRunning = !m_simulation.isRunning;
-            m_map.showGridLines(!m_simulation.isRunning);
+            //m_map.showGridLines(!m_simulation.isRunning);
             m_isSpaceHeld = true;
         }
     }
@@ -82,17 +83,12 @@ void Scene::handleInput()
 
     if (glfwGetMouseButton(m_window, 0) == GLFW_PRESS)
     {
-        double mx, my;
-        glfwGetCursorPos(m_window, &mx, &my);
+        m_simulation.paintCells(mousePos(), 1);
+    }
 
-        bool isCursorWithinBounds = (mx <= m_map.getSizeInPixels().x && mx >= 0) && (my <= m_map.getSizeInPixels().y && my >= 0);
-        if (!isCursorWithinBounds)
-            return;
-
-        mx = std::trunc(mx) / m_map.getTileSize();
-        my = std::trunc(my) / m_map.getTileSize();
-
-        m_simulation.setCell((gmbp::u32)mx + (gmbp::u32)my * m_map.getSizeInTiles().x);
+    else if (glfwGetMouseButton(m_window, 1) == GLFW_PRESS)
+    {
+        m_simulation.paintCells(mousePos(), 64);
     }
 }
 
@@ -118,4 +114,18 @@ void Scene::render()
 void Scene::shutdown()
 {
     glfwTerminate();
+}
+
+const glm::ivec2 Scene::mousePos() const
+{
+    double mx, my;
+    glfwGetCursorPos(m_window, &mx, &my);
+
+    bool isCursorWithinBounds = (mx <= m_map.getSizeInPixels().x && mx >= 0) && (my <= m_map.getSizeInPixels().y && my >= 0);
+    if (!isCursorWithinBounds)
+        return {0, 0};
+
+    mx = std::trunc(mx) / m_map.getTileSize();
+    my = std::trunc(my) / m_map.getTileSize();
+    return { (gmbp::u32)mx, (gmbp::u32)my };
 }
